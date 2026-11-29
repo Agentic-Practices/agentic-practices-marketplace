@@ -21,6 +21,7 @@ This repository is public and free to use.
 | `prd-from-pitch` | Turn a project pitch or feature idea into a scored PRD and Dave Farley-style user story files with pass/no-pass acceptance criteria. |
 | `claude-md-auditor` | Score a complete `CLAUDE.md` setup, identify stale or misplaced context, and offer explicitly approved improvements. |
 | `setup-statusline` | Adapt a reference context-window statusline to your operating system and wire it into your Claude Code settings — run `/setupstatusline`. |
+| `robot-framework-testing` | Set up Robot Framework test automation in an existing project and keep it on a strict three-layer, BDD-first architecture — bootstrap with `/rf-setup`, authoring guidance, and a scored suite audit. |
 
 ## Using the marketplace
 

@@ -1,0 +1,8 @@
+{
+  "name": "robot-framework-testing",
+  "version": "0.1.0",
+  "description": "Set up Robot Framework test automation in an existing project and keep it on a strict three-layer, BDD-first architecture — bootstrap with MCP wiring, authoring guidance, and a suite audit.",
+  "author": {
+    "name": "Stephan Swart"
+  }
+}

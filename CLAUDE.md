@@ -24,9 +24,11 @@ Group skills by domain, not by author or by date added. Current groupings:
 
 | Plugin | Skills | Purpose |
 |---|---|---|
+| `hackathon-project-pitch` | hackathon-project-pitch | Stress-test a hackathon idea and produce a sponsor-approval pitch |
 | `prd-from-pitch` | prd-from-pitch | Turn a pitch or feature idea into a scored PRD and story files |
 | `claude-md-auditor` | claude-md-auditor | Audit project context placement, currency, hierarchy, and enforcement |
 | `setup-statusline` | — (ships `/setupstatusline` command) | Adapt a reference statusline to the user's OS and wire it into their settings |
+| `robot-framework-testing` | rf-project-setup, rf-test-authoring, rf-suite-audit (ships `/rf-setup`) | Bootstrap, author, and audit Robot Framework suites on a three-layer architecture |
 
 When adding a new skill, place it in an existing plugin if the domain fits. Spin up a new plugin only when the domain is genuinely distinct.
 
