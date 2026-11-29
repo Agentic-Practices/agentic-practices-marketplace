@@ -35,6 +35,11 @@
       "name": "robot-framework-testing",
       "source": "./plugins/robot-framework-testing",
       "description": "Set up Robot Framework test automation in an existing project and keep it on a strict three-layer, BDD-first architecture — bootstrap with MCP wiring, authoring guidance, and a suite audit."
+    },
+    {
+      "name": "ai-bootcamp",
+      "source": "./plugins/ai-bootcamp",
+      "description": "AI Bootcamp skills for business owners: boot-prd writes a PRD for one repeating task with the MVP marked, and boot-spec specifies each user story with pass and no-pass acceptance criteria before anything is built."
     }
   ]
 }
