@@ -1,5 +1,5 @@
 {
-  "name": "claude-md-auditor",
+  "name": "audit-claude-md",
   "version": "0.1.0",
   "description": "Audit CLAUDE.md setups for context quality, scope, currency, hierarchy, deterministic enforcement, and maintainability, then offer explicitly approved improvements.",
   "author": {

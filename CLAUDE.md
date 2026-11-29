@@ -26,7 +26,7 @@ Group skills by domain, not by author or by date added. Current groupings:
 |---|---|---|
 | `hackathon-project-pitch` | hackathon-project-pitch | Stress-test a hackathon idea and produce a sponsor-approval pitch |
 | `prd-from-pitch` | prd-from-pitch | Turn a pitch or feature idea into a scored PRD and story files |
-| `claude-md-auditor` | claude-md-auditor | Audit project context placement, currency, hierarchy, and enforcement |
+| `audit-claude-md` | audit-claude-md | Audit project context placement, currency, hierarchy, and enforcement |
 | `setup-statusline` | — (ships `/setupstatusline` command) | Adapt a reference statusline to the user's OS and wire it into their settings |
 | `robot-framework-testing` | rf-project-setup, rf-test-authoring, rf-suite-audit (ships `/rf-setup`) | Bootstrap, author, and audit Robot Framework suites on a three-layer architecture |
 | `ai-bootcamp` | boot-prd, boot-spec | AI Bootcamp skills for business owners; every skill is prefixed `boot-` |

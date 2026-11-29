@@ -1,5 +1,5 @@
 ---
-name: claude-md-auditor
+name: audit-claude-md
 description: Use when auditing, reviewing, cleaning up, restructuring, or scoring CLAUDE.md files, Claude Code project instructions, hierarchical context, scoped rules, linked references, Skills, hooks, or project memory.
 ---
 

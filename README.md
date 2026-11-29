@@ -19,7 +19,7 @@ This repository is public and free to use.
 |---|---|
 | `hackathon-project-pitch` | Stress-test a hackathon idea with forcing questions and produce a five-minute, six-slide sponsor-approval pitch — `overview.md`, `presentation.html`/`.pdf`, and `qanda.md`. |
 | `prd-from-pitch` | Turn a project pitch or feature idea into a scored PRD and Dave Farley-style user story files with pass/no-pass acceptance criteria. |
-| `claude-md-auditor` | Score a complete `CLAUDE.md` setup, identify stale or misplaced context, and offer explicitly approved improvements. |
+| `audit-claude-md` | Score a complete `CLAUDE.md` setup, identify stale or misplaced context, and offer explicitly approved improvements. |
 | `setup-statusline` | Adapt a reference context-window statusline to your operating system and wire it into your Claude Code settings — run `/setupstatusline`. |
 | `robot-framework-testing` | Set up Robot Framework test automation in an existing project and keep it on a strict three-layer, BDD-first architecture — bootstrap with `/rf-setup`, authoring guidance, and a scored suite audit. |
 | `ai-bootcamp` | Skills for the AI Bootcamp: `boot-prd` interviews a business owner about one repeating task and writes a PRD with the MVP marked, and `boot-spec` specifies each user story with pass and no-pass acceptance criteria before anything is built. |
