@@ -422,7 +422,6 @@ export function buildSession({ sessionId, records, subagents = [], window, home 
       kind,
       number: counters[kind],
       anchor: `${TURN_LABEL[kind]}-${counters[kind]}`,
-      afterTurn: counters.prompt, // the typed turn this one follows (or is)
       started: r.timestamp,
       ended: r.timestamp,
       promptId: r.promptId ?? null,
@@ -840,13 +839,14 @@ export function metricsFor(sessions, window) {
   const stuck = []
   for (const s of sessions) {
     for (const t of s.turns) {
-      if (t.toolCalls <= 1) continue
+      // Only turns you typed: work after a notification, a hand-back or a
+      // shell command was not something you asked for in that turn.
+      if (t.kind !== 'prompt' || t.toolCalls <= 1) continue
       const prompt = t.prompts[0]
       stuck.push({
         prompt_id: t.promptId ?? `${s.sessionId}:${t.anchor}`,
         session_id: s.sessionId,
-        // The typed turn this is, or follows. heading and anchor find it exactly.
-        turn: t.afterTurn,
+        turn: t.number,
         kind: t.kind,
         heading: turnHeading(t),
         anchor: t.anchor,

@@ -56,7 +56,7 @@ Use `manifest.metrics` as the starting point. A raw count is never a verdict on 
 - `summary`: `turns_per_session`, `tool_calls_per_turn`, `tool_failure_rate`, `avg_prompt_length`. `prompts` and `turns` count typed prompts only; `shell_commands` and `notifications` are counted apart.
 - `tools`: tools with a high `failures / uses` ratio.
 - `skills.used`: which skills and slash commands appear at all. Compare against the Claude Code features that matter for this work (subagents, skills, hooks, MCP servers, plan mode, CLAUDE.md, `/clear`, `/compact`, `/rewind`). A feature that never appears is only a candidate until the transcripts back it.
-- `stuck`: the heaviest turns. Each has `session_id`, `anchor` and `heading`, which find it in the transcript, and `turn` (the typed turn it is or follows). `effort` counts Claude's requests in the main conversation; a high `subagent_requests` with low `effort` is a planned fan-out of subagents, which is fine.
+- `stuck`: the heaviest turns you typed (work after a notification, hand-back or shell command is left out). Each has `session_id`, `turn`, `anchor` and `heading`, which find it in the transcript. `effort` counts Claude's requests in the main conversation; a high `subagent_requests` with low `effort` is a planned fan-out of subagents, which is fine.
 - `friction`: tools refused, split into `by_you` and `by_settings_or_auto_mode`.
 
 Write down 5 to 10 candidate patterns before reading any transcript, and note candidate strengths too (a low failure rate, skills or subagents in regular use, short sessions with few stuck turns). Steps 4 and 6 check them.

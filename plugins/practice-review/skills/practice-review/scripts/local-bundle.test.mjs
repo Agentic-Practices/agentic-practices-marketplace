@@ -380,11 +380,20 @@ test('every turn has an anchor, and stuck turns always name a turn', () => {
   const md = transcriptOf(r, fx.ids.L)
   assert.match(md, /<a id="turn-1"><\/a>\n\n## Turn 1/)
   assert.match(md, /<a id="notification-1"><\/a>\n\n## Background notification/)
-  const stuck = r.manifest.metrics.stuck.find(t => t.kind === 'notification')
-  assert.equal(stuck.turn, 1)
-  assert.equal(stuck.anchor, 'notification-1')
-  assert.equal(stuck.heading, '## Background notification — 2026-11-11 09:01:00Z')
   assert.ok(r.manifest.metrics.stuck.every(t => Number.isInteger(t.turn) && t.anchor))
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('stuck holds only turns you typed, never notifications', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  // The notification turn in fixture2 ran two tool calls, enough to be listed if it counted.
+  assert.ok(r.manifest.metrics.stuck.every(t => t.kind === 'prompt'))
+  assert.equal(r.manifest.metrics.stuck.find(t => t.anchor.startsWith('notification')), undefined)
+  const a = build(fixture())
+  const turn2 = a.manifest.metrics.stuck.find(t => t.turn === 2)
+  assert.equal(turn2.anchor, 'turn-2')
+  assert.equal(turn2.heading, '## Turn 2 — 2026-11-10 09:05:00Z')
   rmSync(fx.config, { recursive: true, force: true })
 })
 
