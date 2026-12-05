@@ -1,0 +1,52 @@
+/* Print styles for skill reports (HTML-based PDF engines and Chrome). Shared by hackathon-judge and training-insights. */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; }
+}
+
+html { font-size: 10pt; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+  color: #1a1a1a;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1 { font-size: 18pt; margin: 0 0 6pt; }
+h2 { font-size: 14pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 1px solid #ccc; }
+h3 { font-size: 12pt; margin: 14pt 0 4pt; }
+h4 { font-size: 10.5pt; margin: 10pt 0 3pt; }
+h5, h6 { font-size: 10pt; margin: 8pt 0 2pt; }
+h2, h3, h4 { break-after: avoid; }
+
+/* The appendix starts on a new page. */
+h2[id^="appendix"] { break-before: page; }
+
+p, li { orphans: 3; widows: 3; }
+
+blockquote {
+  margin: 8pt 0;
+  padding: 6pt 10pt;
+  border-left: 3px solid #2f5fd0;
+  background: #f3f6fd;
+  color: #333;
+}
+blockquote p { margin: 2pt 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8pt 0;
+  font-size: 8.5pt;
+  break-inside: auto;
+}
+tr { break-inside: avoid; }
+th, td { border: 1px solid #d0d0d0; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { background: #eef0f4; }
+
+code { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; background: #f4f4f4; padding: 0 2pt; }
+pre { background: #f4f4f4; padding: 6pt; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 8pt; }
+a { color: #2f5fd0; text-decoration: none; overflow-wrap: anywhere; }

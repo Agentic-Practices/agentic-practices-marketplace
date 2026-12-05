@@ -1,0 +1,7 @@
+{
+  "name": "practice-review",
+  "version": "0.1.0",
+  "description": "Review your own Claude Code habits from the session transcripts on your machine: what you do well, habits worth changing, project setup findings and instructions that belong in CLAUDE.md. Nothing leaves your machine.",
+  "author": { "name": "Stephan Swart" },
+  "keywords": ["claude-code", "habits", "transcripts", "review", "claude-md"]
+}

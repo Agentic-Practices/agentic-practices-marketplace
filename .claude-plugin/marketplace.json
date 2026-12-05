@@ -40,6 +40,11 @@
       "name": "ai-bootcamp",
       "source": "./plugins/ai-bootcamp",
       "description": "AI Bootcamp skills for business owners: boot-prd writes a PRD for one repeating task with the MVP marked, and boot-spec specifies each user story with pass and no-pass acceptance criteria before anything is built."
+    },
+    {
+      "name": "practice-review",
+      "source": "./plugins/practice-review",
+      "description": "Review your own Claude Code habits from the session transcripts on your machine and get a personal report: what you do well, habits worth changing, project setup findings and repeated instructions that belong in CLAUDE.md."
     }
   ]
 }
