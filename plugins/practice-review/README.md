@@ -21,8 +21,12 @@ projects or one, then:
 
 1. Builds a local bundle from `~/.claude/projects/*/*.jsonl` (or `$CLAUDE_CONFIG_DIR/projects`,
    `%USERPROFILE%\.claude\projects` on Windows), one markdown transcript per session.
-2. Shrinks the transcripts to what matters for the review.
-3. Reads them against a list of common Claude Code mistakes and a list of good practices.
+   Agent-team teammate sessions, headless runs and sessions with only `/clear` in them are
+   left out and counted, and obvious secrets in what you typed are redacted.
+2. Shrinks the transcripts to what matters for the review, and writes a one-line-per-turn
+   index and a list of sentences you typed in more than one session.
+3. Reads the index, then the sessions it points at, against a list of common Claude Code
+   mistakes and a list of good practices.
 4. Checks the setup of each project folder you worked in, read-only: CLAUDE.md, CLAUDE.local.md,
    deny rules (including for `.env`), hooks, committed skills and CI.
 5. Writes `practice-review-<from>-to-<to>.md`, and a PDF if you want one.
@@ -41,8 +45,10 @@ Needs Node.js 18 or later. The PDF step needs pandoc with a PDF engine, or pando
 Everything stays on your machine. The scripts only read the session files Claude Code already
 wrote, and nothing is uploaded. The bundle and the report go under
 `~/claude-practice-review/<from>-to-<to>/`, never inside a repository, because the transcripts
-hold your prompts. The report never quotes secrets or credentials it finds; it names the file
-instead. Delete the bundle folder when you're done with it.
+hold your prompts. Obvious secrets (API keys, tokens, `password=` values, private keys) are
+replaced with `[redacted secret]` as the bundle is built, and the report never quotes secrets or
+credentials it finds; it names the file instead. Everything else you typed is in the bundle as
+you typed it, so delete the bundle folder when the report is written; the skill offers to.
 
 The review itself runs in your Claude Code session, so the transcripts it reads are sent to
 the model like any other file Claude reads in that session.
@@ -55,6 +61,8 @@ the model like any other file Claude reads in that session.
 - `skills/practice-review/references/cache-timer-statusline.md` and `assets/statusline/`: a
   prompt-cache timer for your statusline, offered when the review finds cold-session returns.
 - `skills/practice-review/scripts/local-bundle.mjs`: turns the session files into a bundle.
+- `skills/practice-review/scripts/index.mjs`: one line per turn across the bundle.
+- `skills/practice-review/scripts/repeats.mjs`: sentences typed in two or more sessions.
 - `skills/practice-review/scripts/strip-bash.mjs`, `condense.mjs`, `pdf.mjs`: shrink the
   transcripts and render the PDF.
 

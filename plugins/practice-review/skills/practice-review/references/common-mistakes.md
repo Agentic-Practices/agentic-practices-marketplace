@@ -6,27 +6,28 @@ Habits that waste usage or make answers worse, limited to the ones your own tran
 
 The transcripts come from `scripts/local-bundle.mjs`, which turns the session files Claude Code keeps under `~/.claude/projects/` into markdown.
 
-- `## Turn n — <time>` headers: one per prompt you typed, with its timestamp (UTC). Gaps between turns come from these. Turns are in time order, also in a resumed session.
-- `_command: <name>_` under a prompt: a slash command, written without the slash (`clear`, `compact`, `model`, `effort`). The prompt block above it shows the command with its arguments, so the value given to `/model` or `/effort` is usually visible.
+- `## Turn n — <time>` headers: one per prompt you typed, with its timestamp (UTC). Gaps between turns come from these. Turns are in time order, also in a resumed session. Each heading has an anchor line above it (`<a id="turn-n"></a>`), so `<transcript>#turn-n` links to it.
+- `_command: <name>_` under a prompt: a slash command, written without the slash (`clear`, `compact`, `model`, `effort`). The prompt block above it shows the command with any arguments typed after it. A model or effort level picked from the command's menu is not recorded, so the value is known only when it was typed (`/model sonnet`, `/effort max`).
+- `## Shell command`: a `!` command you ran yourself in the prompt box. It is not counted as a prompt.
 - `### Activity`: one line per tool call (`tool Read — ok`), so tool counts per turn are countable. Successful Bash calls are the exception: `scripts/strip-bash.mjs` folds them into one `tool Bash — ok ×N (lines removed)` line per section, so read N as N Bash calls. Failed Bash calls keep their own lines. Bash lines end in `— cmd: <programs>` (program names only, such as `npm test` or `git push`), and lines for a file written or edited end in `— file: <path>` (merged runs list them as `— files: …`).
 - Other Activity lines: `permission REJECTED for <tool> (user_reject)` when you said no at the permission prompt, `(denied_by_settings)` or `(auto_mode)` when a deny rule or auto mode blocked it; `skill <name>` when Claude ran a skill; `plan mode` when the turn ran in plan mode; `compaction (auto)` or `compaction (manual)`; `interrupted by you` when you pressed Esc; `API ERROR`.
 - `### Subagent reply (<type>)`: work handed to a subagent, with the last thing it wrote. The subagent's own tool calls are listed in the Activity of the turn that started it, so tool counts per turn include subagent work.
 - `### Compaction summary`: the session was compacted in that turn.
-- `## Background notification`: a turn started by a message Claude Code injected (a background task finishing, a message from another session). You didn't type it.
-- Front matter `models:`: every model the session called, subagents included. Haiku often appears for subagents and background jobs, so it does **not** mean you picked Haiku. `effort:` lists the effort levels recorded on Claude's replies.
+- `## Background notification`: a turn started by a message Claude Code injected (a background task finishing, a subagent hand-back, a message from another session or an agent-team teammate). You didn't type it, and it is not counted as a prompt.
+- Front matter `main_models:`: the models that answered in the main conversation, which is what you picked. `models:` adds the models subagents ran on; Haiku often appears there for subagents and background jobs, so it does **not** mean you picked Haiku.
+- `secrets_redacted:` in the front matter: how many obvious secrets (keys, tokens, `password=` values) were replaced with `[redacted secret]` as the bundle was built.
 
 ### Things a transcript does not record
 
 - **How long each tool call took.** Durations are not in the session files.
+- **The effort level.** The session files record an effort value on every reply, but it does not follow the `/effort` setting, so the bundle leaves it out. The level is known only when a prompt shows it.
 - **Search commands run through Bash** are visible only through the `cmd:` tail (`grep`, `find`, `rg`).
 - **Sessions outside Claude Code on this machine**, such as Cowork or claude.ai chats. Only sessions Claude Code wrote here are in the bundle.
 
 ## Before you count
 
-Count sessions only where you actually worked. Leave out, and say how many you left out under Data gaps:
-- scheduled or headless runs (`claude -p`, product `sdk-…`) and sessions with no typed prompt (the bundle already skips these and counts them in `manifest.skipped_sessions`),
+Count sessions only where you actually worked. The bundle already leaves out, and counts in `manifest.skipped_sessions`, agent-team teammate sessions (their prompts come from the lead session, so Claude wrote them), headless runs, sessions with no typed prompt, and sessions whose only prompts are `/clear` or `/exit`. Also leave out, and say how many you left out under Data gaps:
 - background jobs from hooks, plugins or mods (many tiny sessions, often on Haiku, with prompts written by a program),
-- sessions whose only typed prompt is `_command: exit_` or `_command: quit_`,
 - scripted captures, such as a test harness opening dozens of sessions.
 
 These sessions also pull down the per-session averages in `manifest.metrics`, so note that when quoting them.
@@ -69,7 +70,7 @@ Sessions with `product: claude-desktop` ran in the Claude desktop app rather tha
 ### 5. Max effort by default
 - **The mistake:** Setting effort (how hard Claude thinks before answering) to the maximum for routine work, on the idea that more thinking is always better.
 - **Why it matters:** Thinking counts as output and uses the limit. Anthropic notes max shows diminishing returns and is prone to overthinking: a little better than high, for a lot more usage.
-- **Look for:** `effort: max` in the front matter of routine sessions, or `_command: effort_` with `max` in the prompt block. Requests that turn into large multi-agent runs for routine work point the same way.
+- **Look for:** prompt text only: `/effort max` typed in routine sessions (the prompt block shows it), or a prompt that asks for maximum effort. The session files don't record the effort level reliably, so a bare `_command: effort_` with no level shown is unconfirmed; mention it under Data gaps rather than counting it. Requests that turn into large multi-agent runs for routine work point the same way.
 - **Better habit:** medium for everyday work, high or xhigh when it matters, max rarely.
 - **Source:** https://code.claude.com/docs/en/model-config
 
@@ -140,7 +141,7 @@ Sessions with `product: claude-desktop` ran in the Claude desktop app rather tha
 ### 15. The biggest model for everything
 - **The mistake:** Using the largest model (Opus or Fable) for every task, including renames, commit messages and one-line questions.
 - **Why it matters:** The largest models cost the most per token and tend to do more than asked. Anthropic says unexpected costs usually trace back to this habit.
-- **Look for:** sessions whose models (ignoring Haiku) are only Opus or Fable, doing small, well-defined tasks: git work, renames, a commit message, a one-line question, a config tweak. Count it only when it continues over time: it happens in both the earlier and the later half of the window (order `sessions` by `started_at`). A handful of one-off sessions is not a pattern.
+- **Look for:** sessions whose `main_models` are only Opus or Fable, doing small, well-defined tasks: git work, renames, a commit message, a one-line question, a config tweak. Count it only when it continues over time: it happens in both the earlier and the later half of the window (order `sessions` by `started_at`). A handful of one-off sessions is not a pattern.
 - **Better habit:** keep Opus for open-ended or hard problems and move routine work off it without switching model mid-session: set the model in the frontmatter of git and other routine skills, or keep a second terminal open on Sonnet or Haiku for routine skills and commands (see SKILL.md Step 7, "When a smaller model is enough").
 - **House rule:** Opus as a default is a reasonable choice. Never tell the reader to drop it. Name the specific tasks where a smaller model is enough instead.
 - **Source:** https://code.claude.com/docs/en/costs, https://code.claude.com/docs/en/skills

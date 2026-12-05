@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { buildBundle, resolveWindow, programsOf, projectSlug, classifyUser, configDir } from './local-bundle.mjs'
+import { buildBundle, resolveWindow, programsOf, projectSlug, classifyUser, configDir, redactSecrets, gitRoot } from './local-bundle.mjs'
+import { buildIndex, indexLines, parseTranscript } from './index.mjs'
+import { findRepeats, writeRepeats } from './repeats.mjs'
 import { stripBundle } from './strip-bash.mjs'
 import { condenseBundle } from './condense.mjs'
 
@@ -53,8 +55,8 @@ function fixture() {
     toolUse(A, '2026-11-10T09:05:01.000Z', 'ag1', 'Agent', { description: 'Review', prompt: 'Review the change', subagent_type: 'code-reviewer' }),
     toolResult(A, '2026-11-10T09:05:30.000Z', 'ag1'),
     reply(A, '2026-11-10T09:05:31.000Z', 'The reviewer found nothing to change.'),
-    { ...base(A, '2026-11-10T09:10:00.000Z'), type: 'system', subtype: 'compact_boundary', compactMetadata: { trigger: 'auto' } },
-    { ...base(A, '2026-11-10T09:10:01.000Z'), type: 'user', isCompactSummary: true, isVisibleInTranscriptOnly: true, message: { role: 'user', content: 'Summary of the conversation so far.' } },
+    { ...base(A, '2026-11-10T09:10:00.000Z'), uuid: 'cb-auto', type: 'system', subtype: 'compact_boundary', compactMetadata: { trigger: 'auto' } },
+    { ...base(A, '2026-11-10T09:10:01.000Z'), parentUuid: 'cb-auto', type: 'user', isCompactSummary: true, isVisibleInTranscriptOnly: true, message: { role: 'user', content: 'Summary of the conversation so far.' } },
     { ...base(A, '2026-11-10T09:11:00.000Z'), type: 'user', origin: { kind: 'task-notification' }, message: { role: 'user', content: '<task-notification>\n<status>completed</status>\n<summary>Background job finished</summary>\n</task-notification>' } },
     reply(A, '2026-11-10T09:11:05.000Z', 'The background job is done.'),
     { ...base(A, '2026-11-10T09:12:00.000Z'), type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>hidden</system-reminder>' } },
@@ -264,4 +266,262 @@ test('helpers', () => {
   assert.equal(programsOf('python3 "/path with spaces/x.py" --token abc'), 'python3')
   assert.equal(classifyUser({ type: 'user', message: { content: '[Request interrupted by user]' } }).kind, 'interrupt')
   assert.equal(classifyUser({ type: 'user', message: { content: '<bash-input>ls</bash-input>' } }).text, '! ls')
+})
+
+// ---------------------------------------------------------------- fixes from the first end-to-end run
+
+// A second, separate set of sessions, one per problem found in a real run.
+function fixture2() {
+  const config = mkdtempSync(join(tmpdir(), 'practice-review-2-'))
+  const projects = join(config, 'projects')
+  const folder = join(projects, '-home-sam-work-shop')
+  mkdirSync(folder, { recursive: true })
+  const write = (id, recs) => writeFileSync(join(folder, `${id}.jsonl`), jsonl(recs))
+  const ids = {}
+
+  // A teammate session: opens with a message from the lead session.
+  ids.T = 'tttttttt-0000-0000-0000-000000000001'
+  write(ids.T, [
+    { ...base(ids.T, '2026-11-11T08:00:00.000Z'), type: 'user', message: { role: 'user', content: '<teammate-message teammate_id="team-lead">\nBuild the thing.\n</teammate-message>' } },
+    reply(ids.T, '2026-11-11T08:00:05.000Z', 'On it.'),
+  ])
+
+  // A lead session: hand-backs and cross-session messages are notifications;
+  // a slash command written twice appears once; a ! command is not a prompt;
+  // /compact is a manual compaction; a notification turn does tool work.
+  ids.L = 'llllllll-0000-0000-0000-000000000002'
+  write(ids.L, [
+    typed(ids.L, '2026-11-11T09:00:00.000Z', 'Plan the release'),
+    reply(ids.L, '2026-11-11T09:00:05.000Z', 'Here is a plan.'),
+    { ...base(ids.L, '2026-11-11T09:01:00.000Z'), type: 'user', message: { role: 'user', content: 'Another Claude session sent a message while you were working:\n<agent-message from="abc">done</agent-message>' } },
+    toolUse(ids.L, '2026-11-11T09:01:01.000Z', 'n1', 'Read', { file_path: `${CWD}/a.js` }),
+    toolResult(ids.L, '2026-11-11T09:01:02.000Z', 'n1'),
+    toolUse(ids.L, '2026-11-11T09:01:03.000Z', 'n2', 'Read', { file_path: `${CWD}/b.js` }),
+    toolResult(ids.L, '2026-11-11T09:01:04.000Z', 'n2'),
+    { ...base(ids.L, '2026-11-11T09:01:30.000Z'), type: 'user', origin: { kind: 'peer', from: 'x' }, isMeta: true, message: { role: 'user', content: '[Subagent hand-back] report' } },
+    { ...base(ids.L, '2026-11-11T09:02:00.000Z'), type: 'user', message: { role: 'user', content: '<bash-input>git status</bash-input>' } },
+    { ...base(ids.L, '2026-11-11T09:02:00.500Z'), type: 'user', message: { role: 'user', content: '<bash-stdout>clean</bash-stdout><bash-stderr></bash-stderr>' } },
+    { ...base(ids.L, '2026-11-11T09:03:00.000Z'), type: 'user', message: { role: 'user', content: '/compact keep the plan' } },
+    command(ids.L, '2026-11-11T09:03:00.000Z', 'compact', 'keep the plan'),
+    { ...base(ids.L, '2026-11-11T09:03:40.000Z'), uuid: 'cb-manual', type: 'system', subtype: 'compact_boundary', compactMetadata: { trigger: 'manual' } },
+    { ...base(ids.L, '2026-11-11T09:03:41.000Z'), parentUuid: 'cb-manual', type: 'user', isCompactSummary: true, message: { role: 'user', content: 'Summary after a manual compact.' } },
+    typed(ids.L, '2026-11-11T09:05:00.000Z', 'My key is sk-ant-api03-abcdefghijklmnopqrstuvwxyz and password: hunter2hunter, ship it'),
+    { ...reply(ids.L, '2026-11-11T09:05:05.000Z', 'Shipped.'), message: { id: 'opus-1', role: 'assistant', model: 'claude-opus-5-5', content: [{ type: 'text', text: 'Shipped.' }] } },
+    toolUse(ids.L, '2026-11-11T09:05:06.000Z', 'ag2', 'Agent', { description: 'x', prompt: 'y', subagent_type: 'Explore' }),
+    toolResult(ids.L, '2026-11-11T09:05:20.000Z', 'ag2'),
+  ])
+  mkdirSync(join(folder, ids.L, 'subagents'), { recursive: true })
+  writeFileSync(join(folder, ids.L, 'subagents', 'agent-e1.jsonl'), jsonl([
+    { ...reply(ids.L, '2026-11-11T09:05:10.000Z', 'Found it.', { isSidechain: true, agentId: 'e1' }), message: { id: 'h1', role: 'assistant', model: 'claude-haiku-5-5', content: [{ type: 'text', text: 'Found it.' }] } },
+  ]))
+  writeFileSync(join(folder, ids.L, 'subagents', 'agent-e1.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 'ag2' }))
+
+  // A session whose only prompt is /clear.
+  ids.C = 'cccccccc-1111-0000-0000-000000000003'
+  write(ids.C, [command(ids.C, '2026-11-11T10:00:00.000Z', 'clear')])
+
+  return { config, projects, ids }
+}
+
+const build2 = (fx, opts = {}) => {
+  const out = mkdtempSync(join(tmpdir(), 'practice-review-out2-'))
+  return buildBundle({ projectsDir: fx.projects, window: WINDOW, out, home: HOME, ...opts })
+}
+
+test('teammate sessions and /clear-only sessions are left out and counted', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  assert.deepEqual(r.manifest.sessions.map(s => s.session_id), [fx.ids.L])
+  assert.equal(r.manifest.skipped_sessions.teammate, 1)
+  assert.equal(r.manifest.skipped_sessions.clear_only, 1)
+  assert.ok(r.manifest.skipped_reasons.teammate)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('messages from other sessions and hand-backs are notifications, not turns', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  assert.match(md, /^## Background notification — 2026-11-11 09:01:00Z$/m)
+  assert.match(md, /### Notification\n\n```\nAnother Claude session sent a message/)
+  assert.match(md, /### Notification\n\n```\n\[Subagent hand-back\] report/)
+  assert.doesNotMatch(md, /^## Turn \d+ — 2026-11-11 09:01/m)
+  assert.equal(r.manifest.sessions[0].prompts, 3) // plan, /compact, ship it
+  assert.equal(r.manifest.sessions[0].notifications, 2)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('a slash command written twice is one turn, and /compact is a manual compaction', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  assert.equal((md.match(/_command: compact_/g) || []).length, 1)
+  assert.match(md, /^## Turn 2 — 2026-11-11 09:03:00Z\n\n### Prompt\n\n```\n\/compact keep the plan\n```\n\n_command: compact_/m)
+  assert.match(md, /^- compaction \(manual\)$/m)
+  assert.doesNotMatch(md, /compaction \(auto\)/)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('! shell commands are marked and not counted as prompts', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  assert.match(md, /<a id="shell-1"><\/a>\n\n## Shell command — 2026-11-11 09:02:00Z\n\n### Shell command\n\n```\n! git status\n```/)
+  assert.doesNotMatch(md, /clean/)
+  assert.equal(r.manifest.sessions[0].shell_commands, 1)
+  assert.equal(r.manifest.metrics.summary.prompts, 3)
+  assert.equal(r.manifest.metrics.summary.shell_commands, 1)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('every turn has an anchor, and stuck turns always name a turn', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  assert.match(md, /<a id="turn-1"><\/a>\n\n## Turn 1/)
+  assert.match(md, /<a id="notification-1"><\/a>\n\n## Background notification/)
+  const stuck = r.manifest.metrics.stuck.find(t => t.kind === 'notification')
+  assert.equal(stuck.turn, 1)
+  assert.equal(stuck.anchor, 'notification-1')
+  assert.equal(stuck.heading, '## Background notification — 2026-11-11 09:01:00Z')
+  assert.ok(r.manifest.metrics.stuck.every(t => Number.isInteger(t.turn) && t.anchor))
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('main models are recorded apart from subagent models; effort is not recorded', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  assert.match(md, /^main_models: claude-opus-5-5, claude-sonnet-5-5$/m)
+  assert.match(md, /^models: claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5$/m)
+  assert.doesNotMatch(md, /^effort:/m)
+  assert.deepEqual(r.manifest.sessions[0].main_models, ['claude-opus-5-5', 'claude-sonnet-5-5'])
+  assert.equal(r.manifest.sessions[0].effort, undefined)
+  assert.ok(r.manifest.metrics_not_available.some(l => l.startsWith('effort:')))
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('secrets in typed prompts are redacted at build time', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const md = transcriptOf(r, fx.ids.L)
+  const full = readFileSync(join(r.root, 'full', r.manifest.sessions[0].transcript), 'utf8')
+  for (const text of [md, full]) {
+    assert.doesNotMatch(text, /sk-ant-api03|hunter2hunter/)
+    assert.match(text, /My key is \[redacted secret\] and password: \[redacted secret\], ship it/)
+  }
+  assert.equal(r.manifest.secrets_redacted, 2)
+  assert.match(md, /^secrets_redacted: 2$/m)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('redactSecrets catches the usual shapes and leaves ordinary text alone', () => {
+  const cases = [
+    'ghp_abcdefghijklmnopqrstuvwxyz0123',
+    'AKIAABCDEFGHIJKLMNOP',
+    'Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456',
+    'API_KEY=abc123def456',
+    '"client_secret": "s3cr3t-value"',
+    '-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----',
+    'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop',
+  ]
+  for (const c of cases) {
+    const r = redactSecrets(`before ${c} after`)
+    assert.equal(r.count, 1, c)
+    assert.match(r.text, /\[redacted secret\]/)
+  }
+  const plain = 'Use the token bucket algorithm; the password field needs validation. API_KEY=${API_KEY}'
+  assert.deepEqual(redactSecrets(plain), { text: plain, count: 0 })
+})
+
+test('full/ holds the transcript as built, before strip-bash and condense', () => {
+  const fx = fixture()
+  const r = build(fx)
+  const path = r.manifest.sessions.find(s => s.session_id === fx.A).transcript
+  const before = readFileSync(join(r.root, 'full', path), 'utf8')
+  stripBundle(r.root)
+  condenseBundle(r.root)
+  assert.equal(readFileSync(join(r.root, 'full', path), 'utf8'), before)
+  assert.match(before, /^- tool Bash — ok — cmd: git status, git commit$/m)
+  assert.doesNotMatch(before, /bash_ok_lines_removed/)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('sessions are grouped by git repository, worktrees included', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'practice-review-git-'))
+  const repo = join(tmp, 'repo')
+  mkdirSync(join(repo, '.git', 'worktrees', 'wt'), { recursive: true })
+  mkdirSync(join(repo, 'packages', 'api'), { recursive: true })
+  const wt = join(tmp, 'repo-wt')
+  mkdirSync(wt, { recursive: true })
+  writeFileSync(join(wt, '.git'), `gitdir: ${join(repo, '.git', 'worktrees', 'wt')}\n`)
+  const plain = join(tmp, 'notes')
+  mkdirSync(plain, { recursive: true })
+  assert.equal(gitRoot(join(repo, 'packages', 'api')), repo)
+  assert.equal(gitRoot(wt), repo)
+  assert.equal(gitRoot(plain), null)
+  assert.equal(gitRoot(join(tmp, 'gone')), null)
+
+  const config = join(tmp, 'config')
+  const folder = join(config, 'projects', 'x')
+  mkdirSync(folder, { recursive: true })
+  const at = (id, cwd, ts) => writeFileSync(join(folder, `${id}.jsonl`), jsonl([typed(id, ts, 'Do the work please', { cwd }), reply(id, ts, 'Done.', { cwd })]))
+  at('s1', join(repo, 'packages', 'api'), '2026-11-05T10:00:00.000Z')
+  at('s2', repo, '2026-11-06T10:00:00.000Z')
+  at('s3', wt, '2026-11-07T10:00:00.000Z')
+  at('s4', plain, '2026-11-08T10:00:00.000Z')
+  const r = buildBundle({ projectsDir: join(config, 'projects'), window: WINDOW, out: join(tmp, 'out'), home: tmp })
+  assert.deepEqual(r.manifest.sessions.map(s => s.project), ['repo', 'repo', 'repo', 'notes'])
+  assert.deepEqual(r.manifest.projects.map(p => [p.project, p.sessions, p.folder_exists]), [['repo', 3, true], ['notes', 1, true]])
+  assert.equal(r.manifest.sessions[0].git_root, repo)
+  rmSync(tmp, { recursive: true, force: true })
+})
+
+test('index.mjs writes one line per turn with gaps, commands and flags', () => {
+  const fx = fixture2()
+  const r = build2(fx)
+  const res = buildIndex(r.root)
+  assert.equal(res.sessions, 1)
+  const idx = readFileSync(join(r.root, 'index.md'), 'utf8')
+  assert.match(idx, /^## transcripts\/work-shop\/2026-11-11-llllllll-0000-0000-0000-000000000002\.md · work-shop · .* · 3 prompts · claude-opus-5-5, claude-sonnet-5-5$/m)
+  assert.match(idx, /^turn-1 +2026-11-11 09:00 +- +tools 0 +"Plan the release"$/m)
+  assert.match(idx, /^notification-1 +2026-11-11 09:01 +\+1m +tools 2 +\[notification\] +"Another Claude session/m)
+  assert.match(idx, /^shell-1 .*\[shell\] +"! git status"$/m)
+  assert.match(idx, /^turn-2 .*\/compact +tools 0 +compaction manual +"\/compact keep the plan"$/m)
+  assert.match(idx, /^turn-3 .*tools 1 +subagent +"My key is \[redacted secret\]/m)
+  // after condense too
+  stripBundle(r.root)
+  condenseBundle(r.root)
+  assert.equal(buildIndex(r.root).turns, res.turns)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('index marks a cold return', () => {
+  const lines = indexLines(parseTranscript([
+    '<a id="turn-1"></a>', '', '## Turn 1 — 2026-11-10 09:00:00Z', '', '### Prompt', '', '```', 'first', '```', '',
+    '<a id="turn-2"></a>', '', '## Turn 2 — 2026-11-10 11:30:00Z', '', '### Prompt', '', '```', 'continue', '```', '',
+  ].join('\n')))
+  assert.match(lines[1], /\+2h30m COLD/)
+})
+
+test('repeats.mjs finds instructions typed in two or more sessions', () => {
+  const prompts = [
+    { session: 'a', where: 'a.md#turn-1', text: 'Fix the login bug. Always run the tests before you commit.' },
+    { session: 'b', where: 'b.md#turn-4', text: 'Add the export button.\nAlways run the tests before you commit!' },
+    { session: 'b', where: 'b.md#turn-5', text: 'Before you commit, always run the tests.' },
+    { session: 'c', where: 'c.md#turn-2', text: 'Before you commit, run the tests, always' },
+    { session: 'c', where: 'c.md#turn-3', text: '/review' },
+  ]
+  const { exact, loose } = findRepeats(prompts)
+  assert.deepEqual(exact.map(r => [r.text, r.sessions.size]), [['Always run the tests before you commit.', 2]])
+  // The same rule in other words, in a third session.
+  assert.equal(loose[0].sessions.size, 3)
+  assert.deepEqual(loose[0].where, ['a.md#turn-1', 'b.md#turn-4', 'b.md#turn-5', 'c.md#turn-2'])
+
+  const fx = fixture()
+  const r = build(fx)
+  const res = writeRepeats(r.root)
+  assert.equal(res.exact, 0)
+  assert.ok(existsSync(join(r.root, 'repeats.md')))
+  rmSync(fx.config, { recursive: true, force: true })
 })

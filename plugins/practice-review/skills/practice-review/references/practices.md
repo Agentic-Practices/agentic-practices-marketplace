@@ -71,7 +71,7 @@ Main source: https://code.claude.com/docs/en/best-practices. Other sources are n
 
 - **What it is:** the model chosen at the start of a task matches the task: the largest model for open-ended design, long multi-file reasoning and hard debugging; a smaller one for routine, well-specified work, ideally in its own session or a skill with `model:` set.
 - **Why it helps:** the largest models cost the most per token and tend to do more than asked. Picking at the start, and not switching mid-session, keeps the prompt cache.
-- **Evidence:** `models:` in the front matter across sessions; `_command: model_` used at the start of a session (good) and not part-way through (see common mistake 2); subagents with a `model` set for simple tasks.
+- **Evidence:** `main_models:` in the front matter across sessions (`models:` also lists the models subagents ran on); `_command: model_` used at the start of a session (good) and not part-way through (see common mistake 2); subagents with a `model` set for simple tasks.
 - **Where it shows:** transcripts.
 - **Source:** https://code.claude.com/docs/en/model-config
 
