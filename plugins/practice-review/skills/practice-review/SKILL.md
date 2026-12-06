@@ -63,7 +63,7 @@ Write down 5 to 10 candidate patterns before reading any transcript, and note ca
 
 ## Step 4: Read the index, then the transcripts that matter
 
-Read `references/common-mistakes.md` and `references/practices.md` in full first. Then work through `index.md`, the map of the whole window with one line per turn. A month of heavy use can run to tens of thousands of tokens, so read it in parts or search it (for `COLD`, `failed`, `compaction auto`, `subagent`) rather than in one go. Most checks can be shortlisted from it:
+Read `references/common-mistakes.md`, `references/practices.md` and `references/subagents.md` in full first. Then work through `index.md`, the map of the whole window with one line per turn. A month of heavy use can run to tens of thousands of tokens, so read it in parts or search it (for `COLD`, `failed`, `compaction auto`, `subagent`) rather than in one go. Most checks can be shortlisted from it:
 - gaps marked `COLD` (mistake 11), `/model` after the first turn (mistake 2), `compaction auto` (mistake 14), turns with many tools and no subagent (mistake 12), runs of short prompts minutes apart (mistake 9), a turn followed by several short corrections (mistake 3);
 - `/clear`, `plan`, `subagent`, skills and review commands for the practices;
 - `repeats.md` for repeated instructions. Its "Repeated phrases" table catches the same instruction worded differently; open a few of the places before treating a phrase as one instruction.
@@ -77,7 +77,8 @@ When more than about 15 sessions need reading, split them into batches of 5 to 1
 Look for:
 - **Stuck turns:** what was asked, what Claude tried, where it looped. Is the cause missing context, an unclear request, a failing tool, or a capability the person didn't know about?
 - **Repeated instructions:** start from `repeats.md` and keep the ones that tell Claude how to work ("always run the tests", "use pnpm", "don't touch the migrations"). These belong in CLAUDE.md; list them word for word with their sessions.
-- **Unused capabilities:** moments where a feature would have removed the problem (a long manual search where a subagent fits; a workflow typed out again that a skill could hold).
+- **Unused capabilities:** moments where a feature would have removed the problem (a workflow typed out again that a skill could hold).
+- **Subagents:** turns where a subagent would have helped, and subagents used where they made things worse. Apply `references/subagents.md` strictly: suggest one only when a turn matches one of its four benefits and none of its "makes things worse" cases.
 - **Recovery habits:** what happens when Claude is wrong: rephrasing, interrupting, rewinding, starting over, or giving the missing context.
 - **Each common mistake:** apply its "Before you count" filter, then run each check.
 - **Each practice:** look for the transcript evidence the practice names.
@@ -154,6 +155,14 @@ One or two sentences: these are habits that waste usage or make answers worse, m
 - **Why it matters:** what it costs in usage, time or answer quality, and the mechanism behind it, in a sentence or two.
 - **The better habit:** what to do instead, with the exact command or an example prompt to copy. Say when it doesn't apply.
 - **How to tell it's working:** what should change next time you run this review.
+
+## Where subagents could help
+Only when Step 4 found turns that fit `references/subagents.md`; otherwise leave out this heading. Two or three suggestions, each:
+- **Where:** citation, and what the turn was doing.
+- **Why a subagent fits:** which of the four benefits applies, in a sentence.
+- **Prompt to copy:** the exact words to type next time.
+- **When not to:** one line from the "makes things worse" list that applies to this kind of work.
+If the person often used subagents where they don't fit, add one short block saying where, with citations, and what to do instead.
 
 ## Project setup
 One block per project checked:

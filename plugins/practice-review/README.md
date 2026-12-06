@@ -58,6 +58,7 @@ the model like any other file Claude reads in that session.
 - `skills/practice-review/SKILL.md`: the review, step by step.
 - `skills/practice-review/references/common-mistakes.md`: the mistake checks and the evidence for each.
 - `skills/practice-review/references/practices.md`: the good practices to look for.
+- `skills/practice-review/references/subagents.md`: where a subagent helps, and where it makes things worse.
 - `skills/practice-review/references/cache-timer-statusline.md` and `assets/statusline/`: a
   prompt-cache timer for your statusline, offered when the review finds cold-session returns.
 - `skills/practice-review/scripts/local-bundle.mjs`: turns the session files into a bundle.

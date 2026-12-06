@@ -121,7 +121,8 @@ Sessions with `product: claude-desktop` ran in the Claude desktop app rather tha
 - **The mistake:** Asking an open-ended question ("look into why…", "go through all the…") in the working session, so Claude reads dozens of files there.
 - **Why it matters:** Every file read lands in the main conversation before the real work starts, and stays there to be re-read on every later turn.
 - **Look for:** one turn with a long run of `Read`, `Grep`, `Glob` or search `Bash` calls (roughly 25 or more) and no `### Subagent reply` in that turn. Subagent tool calls are listed in the same Activity, so a turn with a subagent reply doesn't count. The prompt is usually open-ended ("look into why…", "go through all the…").
-- **Better habit:** scope the request ("only the files under `api/src/routes`"), or say "use a subagent to investigate this". A subagent reads in its own context and hands back only a summary, and can run on a smaller model.
+- **Before you count:** leave the turn out when the files read are the ones edited straight after in the same turn (the reading was the work), when it was a quick change to known files, or when the turn sits in a run of back-and-forth corrections. A subagent would make those slower and dearer; `references/subagents.md` lists when one fits.
+- **Better habit:** scope the request ("only the files under `api/src/routes`"), or, for a broad search whose detail you won't need again, say "use the Explore agent to find … and report back a list; don't change anything". A subagent reads in its own context and hands back only a summary.
 - **Source:** https://code.claude.com/docs/en/sub-agents
 
 ### 13. Skipping alignment on a big build
