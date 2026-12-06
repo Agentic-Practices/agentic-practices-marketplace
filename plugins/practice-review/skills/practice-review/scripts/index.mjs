@@ -98,17 +98,23 @@ export function opening(text) {
   return one.length > OPENING ? `${one.slice(0, OPENING)}…` : one
 }
 
+const EMPTY = new Set(['clear', 'exit', 'quit'])
+
 export function indexLines(sections) {
   const out = []
   let prev = null
+  let afterClear = false
   for (const s of sections) {
     const t = toDate(s.time)
     const gapMs = prev === null ? NaN : t - prev
     prev = t
+    // After /clear the context is empty, so a long gap costs nothing: no COLD.
+    const fresh = afterClear || EMPTY.has(s.command)
+    afterClear = s.kind === 'prompt' ? EMPTY.has(s.command) : afterClear
     const bits = [
       (s.anchor ?? (s.number ? `turn-${s.number}` : s.kind)).padEnd(15),
       s.time.replace(/:\d\dZ$/, '').padEnd(16),
-      `${fmtGap(gapMs)}${s.kind === 'prompt' && gapMs >= 3600000 ? ' COLD' : ''}`.padEnd(13),
+      `${fmtGap(gapMs)}${s.kind === 'prompt' && !fresh && gapMs >= 3600000 ? ' COLD' : ''}`.padEnd(13),
     ]
     if (s.command) bits.push(`/${s.command}`)
     if (s.skills.length) bits.push(`skills: ${[...new Set(s.skills)].join(', ')}`)

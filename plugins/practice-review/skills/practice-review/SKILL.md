@@ -63,10 +63,10 @@ Write down 5 to 10 candidate patterns before reading any transcript, and note ca
 
 ## Step 4: Read the index, then the transcripts that matter
 
-Read `references/common-mistakes.md` and `references/practices.md` in full first. Then read `index.md` in full: it is the map of the whole window, small enough to read at once, and most checks can be shortlisted from it:
+Read `references/common-mistakes.md` and `references/practices.md` in full first. Then work through `index.md`, the map of the whole window with one line per turn. A month of heavy use can run to tens of thousands of tokens, so read it in parts or search it (for `COLD`, `failed`, `compaction auto`, `subagent`) rather than in one go. Most checks can be shortlisted from it:
 - gaps marked `COLD` (mistake 11), `/model` after the first turn (mistake 2), `compaction auto` (mistake 14), turns with many tools and no subagent (mistake 12), runs of short prompts minutes apart (mistake 9), a turn followed by several short corrections (mistake 3);
 - `/clear`, `plan`, `subagent`, skills and review commands for the practices;
-- `repeats.md` for repeated instructions.
+- `repeats.md` for repeated instructions. Its "Repeated phrases" table catches the same instruction worded differently; open a few of the places before treating a phrase as one instruction.
 
 Then open the transcripts the candidates point at, and read the turns around each one in the condensed transcript (open `full/` when you need the whole reply). Read a session in full when the question is about the whole session (a kitchen-sink session, a big build without a plan). Don't read every transcript: a month of condensed transcripts is far more than fits in one context.
 
@@ -126,7 +126,7 @@ Write `practice-review-<from>-to-<to>.md` in the output folder (`~/claude-practi
 # Your Claude Code practice review
 
 Window: <from> to <to> · <n> sessions · <n> projects · <n> prompts
-Left out: <n> agent-team teammate sessions · <n> /clear-only sessions · <n> headless or background sessions
+Left out: <n> agent-team teammate sessions · <n> /clear-only sessions · <n> sessions with no prompt you typed (headless + no_typed_prompt in the manifest)
 
 ## Summary
 Three to five sentences: the biggest opportunities, in priority order.
@@ -179,7 +179,7 @@ Sessions left out and why, project folders that no longer exist, projects not ch
 
 Write for a reader with no other context: they get only this report. Address them as "you", constructively. Explain each Claude Code term (prompt cache, compaction, subagent, plan mode, effort, skill, hook, deny rule, `/clear`, `/rewind`) in a few words the first time it appears, and say what a fix achieves as well as what to type. Don't suggest training sessions, timings or schedules.
 
-**Citations.** Cite a turn as `transcripts/<project>/<file>.md#turn-<n>` (or the anchor from the index, such as `#notification-2`). The anchor line in each transcript makes that link open at the turn, and the text still says which turn to look for when a viewer ignores anchors. Project names come from the bundle's `project` field.
+**Citations.** The report sits next to the bundle folder, so link a turn as `bundle-local-<from>-<to>/transcripts/<project>/<file>.md#turn-<n>` (or with the anchor from the index, such as `#notification-2`). The manifest and index give transcript paths relative to the bundle, so put the bundle folder name in front. The anchor line in each transcript makes that link open at the turn, and the text still says which turn to look for when a viewer ignores anchors. Project names come from the bundle's `project` field.
 
 Two habits get fixed extra content:
 
@@ -213,4 +213,4 @@ node <skill-dir>/scripts/pdf.mjs render <output-folder>/practice-review-<from>-t
 
 It uses pandoc with whichever PDF engine it finds (weasyprint, wkhtmltopdf, prince, typst or a LaTeX engine), or pandoc plus Chrome, Chromium or Edge. `node <skill-dir>/scripts/pdf.mjs check` shows which route it will take; set `SKILL_PDF_ENGINE=pandoc:<engine>|chrome:<path>|none` to force one. If no converter is available, say what is missing and leave the markdown as the deliverable.
 
-Finish by telling the person where the report is and the three things most worth trying first. Then offer to delete the bundle folder (`<output-folder>/bundle-local-<from>-<to>/`), since it holds the text of their prompts and the report doesn't need it. Delete it only if they say yes, and keep the report either way.
+Finish by telling the person where the report is and the three things most worth trying first. Then offer to delete the bundle folder (`<output-folder>/bundle-local-<from>-<to>/`), since it holds the text of their prompts. Say that the report's turn links point into it and stop working once it is gone. Delete it only if they say yes, and keep the report either way.

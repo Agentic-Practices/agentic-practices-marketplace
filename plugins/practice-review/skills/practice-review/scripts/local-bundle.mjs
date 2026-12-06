@@ -365,8 +365,12 @@ function lastReplyText(records) {
   let text = ''
   for (const r of records) {
     if (r.type !== 'assistant' || r.message?.model === '<synthetic>') continue
-    const t = (r.message?.content ?? []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim()
+    const blocks = r.message?.content ?? []
+    const t = blocks.filter(b => b.type === 'text').map(b => b.text).join('\n').trim()
     if (t) text = t
+    // A subagent can also hand its report back through a tool call.
+    const handback = blocks.find(b => b.type === 'tool_use' && b.name === 'SubagentHandback' && typeof b.input?.message === 'string')
+    if (handback?.input.message.trim()) text = handback.input.message.trim()
   }
   return text
 }
@@ -565,7 +569,9 @@ export function buildSession({ sessionId, records, subagents = [], window, home 
     if (reply) target.replies.push({ heading: `Subagent reply (${type})`, text: clean(reply) })
   }
 
-  const typed = turns.filter(t => t.kind === 'prompt')
+  // /clear, /exit and /quit get a turn in the transcript but are not counted as prompts.
+  const allTyped = turns.filter(t => t.kind === 'prompt')
+  const typed = allTyped.filter(t => !EMPTY_COMMANDS.has(t.prompts[0].command))
   return {
     sessionId,
     cwd,
@@ -579,7 +585,7 @@ export function buildSession({ sessionId, records, subagents = [], window, home 
     turns,
     teammate: firstUserKind === 'from_session',
     typedPrompts: typed.length,
-    onlyEmptyCommands: typed.length > 0 && typed.every(t => EMPTY_COMMANDS.has(t.prompts[0].command)),
+    onlyEmptyCommands: allTyped.length > 0 && typed.length === 0,
     shellCommands: counters.shell,
     notifications: counters.notification,
     promptLengths: typed.map(t => t.prompts[0].text.length),
@@ -720,12 +726,12 @@ export function buildBundle({ projectsDir, window, project = null, out, home = h
     if (!session.started) continue // nothing inside the window
     if (!matchesProject(session, s.folder, project)) { skipped.other_project++; continue }
     if (session.teammate) { skipped.teammate++; continue }
+    if (session.onlyEmptyCommands) { skipped.clear_only++; continue }
     if (session.typedPrompts === 0) {
       if (/^sdk/.test(session.product)) skipped.headless++
       else skipped.no_typed_prompt++
       continue
     }
-    if (session.onlyEmptyCommands) { skipped.clear_only++; continue }
     const transcript = `transcripts/${session.project}/${session.started.slice(0, 10)}-${slugify(s.id) || 'session'}.md`
     const markdown = renderSession(session, window)
     for (const dir of ['', 'full']) {

@@ -534,3 +534,70 @@ test('repeats.mjs finds instructions typed in two or more sessions', () => {
   assert.ok(existsSync(join(r.root, 'repeats.md')))
   rmSync(fx.config, { recursive: true, force: true })
 })
+
+function oneSession(id, records, subagents = {}) {
+  const config = mkdtempSync(join(tmpdir(), 'practice-review-'))
+  const projects = join(config, 'projects')
+  const folder = join(projects, '-home-sam-work-shop')
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, `${id}.jsonl`), jsonl(records))
+  for (const [name, { recs, meta }] of Object.entries(subagents)) {
+    mkdirSync(join(folder, id, 'subagents'), { recursive: true })
+    writeFileSync(join(folder, id, 'subagents', `${name}.jsonl`), jsonl(recs))
+    writeFileSync(join(folder, id, 'subagents', `${name}.meta.json`), JSON.stringify(meta))
+  }
+  return { config, projects }
+}
+
+test('a subagent that hands back through SubagentHandback still gets a Subagent reply', () => {
+  const S = 'ffffffff-0000-0000-0000-000000000006'
+  const side = { isSidechain: true, agentId: 'h1' }
+  const fx = oneSession(S, [
+    typed(S, '2026-11-10T09:00:00.000Z', 'Research the options'),
+    toolUse(S, '2026-11-10T09:00:01.000Z', 'ag9', 'Agent', { description: 'Research', prompt: 'Look', subagent_type: 'general-purpose' }),
+    toolResult(S, '2026-11-10T09:01:00.000Z', 'ag9'),
+    reply(S, '2026-11-10T09:01:05.000Z', 'Done.'),
+  ], { 'agent-h1': { meta: { agentType: 'general-purpose', toolUseId: 'ag9' }, recs: [
+    { ...base(S, '2026-11-10T09:00:02.000Z', side), type: 'user', message: { role: 'user', content: 'Look' } },
+    toolUse(S, '2026-11-10T09:00:30.000Z', 'hb1', 'SubagentHandback', { message: 'Three options found.' }, side),
+    toolResult(S, '2026-11-10T09:00:31.000Z', 'hb1', { text: 'Report delivered to your caller.' }, side),
+  ] } })
+  const r = build(fx)
+  assert.match(transcriptOf(r, S), /### Subagent reply \(general-purpose\)\n\n```\nThree options found\./)
+  buildIndex(r.root)
+  assert.match(readFileSync(join(r.root, 'index.md'), 'utf8'), /^turn-1 .*subagent/m)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('/clear keeps its turn but is not counted as a prompt, and the gap after it is not COLD', () => {
+  const S = 'ffffffff-0000-0000-0000-000000000007'
+  const fx = oneSession(S, [
+    command(S, '2026-11-10T09:00:00.000Z', 'clear'),
+    typed(S, '2026-11-10T11:00:00.000Z', 'Start the new task'),
+    reply(S, '2026-11-10T11:00:05.000Z', 'Started.'),
+    typed(S, '2026-11-10T13:00:00.000Z', 'Carry on'),
+    reply(S, '2026-11-10T13:00:05.000Z', 'Done.'),
+  ])
+  const r = build(fx)
+  const s = r.manifest.sessions.find(x => x.session_id === S)
+  assert.equal(s.prompts, 2)
+  assert.match(transcriptOf(r, S), /_command: clear_/)
+  buildIndex(r.root)
+  const idx = readFileSync(join(r.root, 'index.md'), 'utf8')
+  assert.doesNotMatch(idx, /^turn-2 .*COLD/m)
+  assert.match(idx, /^turn-3 .*COLD/m)
+  rmSync(fx.config, { recursive: true, force: true })
+})
+
+test('repeated phrases catch one instruction worded differently, and ignore paths', () => {
+  const { phrases } = findRepeats([
+    { session: 'a', where: 'a.md#turn-1', text: 'Download the PDF and open the folder for me.' },
+    { session: 'b', where: 'b.md#turn-2', text: 'Make the invoice, download it, open the folder with it.' },
+    { session: 'c', where: 'c.md#turn-3', text: 'Change it on Xero, then open the folder where it lives.' },
+    { session: 'a', where: 'a.md#turn-4', text: 'Look at /Users/sam/projects/shop/src please.' },
+    { session: 'b', where: 'b.md#turn-5', text: 'Read /Users/sam/projects/shop/README now.' },
+    { session: 'c', where: 'c.md#turn-6', text: 'Check /Users/sam/projects/shop/docs again.' },
+  ])
+  assert.deepEqual(phrases.map(r => [r.text, r.sessions.size]), [['open the folder', 3]])
+  assert.deepEqual(phrases[0].where, ['a.md#turn-1', 'b.md#turn-2', 'c.md#turn-3'])
+})
