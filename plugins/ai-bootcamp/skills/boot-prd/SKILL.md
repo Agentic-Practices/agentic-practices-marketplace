@@ -1,6 +1,6 @@
 ---
 name: boot-prd
-description: "AI Bootcamp PRD interview. Coach a business owner through an interview about one repetitive task they already do (quotes from a price list, monthly staff time reports, annual financial statements built from bank statements), helping them past their first tidy answer until the task is pinned down, then write `prd.md`: the task, its rules, a real pass and no-pass example, epics, features and user stories, and the MVP. Use when a non-technical owner wants to describe a repeating task before anything gets built, asks to be interviewed about a task or workflow, or says /boot-prd. Each story is specified afterwards with boot-spec."
+description: "AI Bootcamp PRD interview. Coach a business owner through an interview about one repetitive task they already do (quotes from a price list, monthly staff time reports, annual financial statements built from bank statements), helping them past their first tidy answer until the task is pinned down, then write `prd.md`: the task, its rules, a real pass and no-pass example, epics, features and user stories, and the MVP. Use when a non-technical owner wants to describe a repeating task before anything gets built, asks to be interviewed about a task or workflow, or says /boot-prd. Each story is specified afterwards with boot-spec, which this skill offers to start; if a prd.md already exists with stories missing acceptance criteria, it asks whether the owner meant to run boot-spec."
 ---
 
 # Boot PRD
@@ -85,6 +85,41 @@ making them feel cut off.
 - **Let them pause.** If they say they need to stop, write what you have so far to
   `interview-notes.md` in the current folder and tell them to say "carry on with the boot-prd
   interview from interview-notes.md" next time.
+
+## Check first: is there already a PRD?
+
+Before you open the interview, look for `prd.md` in the current folder. If there isn't one, go
+straight to "Where to start".
+
+If there is one, the owner may be further along than they think, and may have meant to run
+`boot-spec` instead. Check whether any MVP story is still missing its acceptance criteria. A story
+is missing them when any of these is true:
+
+- its row in the spec status table is not "Specified";
+- its file under `user-stories/` doesn't exist;
+- its file has no acceptance criterion with both a pass and a no-pass scenario.
+
+**If any MVP story is missing acceptance criteria**, don't start the interview. Name the stories
+that are missing them, then explain the two skills in a few plain lines, for example:
+
+> - **boot-prd** (this one) interviews you about one task you repeat and writes `prd.md`: the
+>   task, its rules, and the user stories, with the MVP marked. You already have one.
+> - **boot-spec** takes one user story from that PRD and works out its acceptance criteria with
+>   you: real examples of what should pass and what should be stopped, so whoever builds it can
+>   check it came out right. Nothing gets built until every MVP story has been through it.
+
+Then ask one question: did they mean to run `boot-spec`? Suggest the answer with the real ID of
+the first story missing acceptance criteria, for example: "Yes, start `boot-spec` on US-002."
+
+- **If yes**, start `boot-spec` straight away on that story, following that skill from Step 1.
+  If you can't start it yourself, tell them to type `/boot-spec`.
+- **If no**, ask what they want to do instead: change this PRD, or interview them about a
+  different task. To change this PRD, read it, ask only about the part they want to change, and
+  update it in place without losing anything already specified. For a different task, suggest a
+  new folder so this `prd.md` isn't overwritten, then go on to "Where to start".
+
+**If every MVP story already has acceptance criteria**, say so in one line and ask whether they
+want to change this PRD or start on a different task, then carry on as above.
 
 ## Where to start
 
@@ -233,10 +268,9 @@ research.md      (written by the research subagent, if one ran)
 Write no user story files and no acceptance criteria. Each MVP story gets those from `boot-spec`,
 one story at a time, after the PRD is agreed.
 
-Tell the owner where the files are once they are written, read the MVP section aloud in your
-reply so they have something to react to without opening a file, and tell them the next step in
-one line: "Next, run boot-spec on US-001. Nothing gets built until each MVP story has been
-through it."
+Tell the owner where the files are once they are written, and read the MVP section aloud in your
+reply so they have something to react to without opening a file. Then offer to start `boot-spec`,
+as "Offer to start boot-spec" below describes.
 
 ### `prd.md`
 
@@ -330,5 +364,22 @@ Re-read `prd.md` and check:
 - Nothing in the documents states a fact about their business that they did not tell you.
 - Everything not in the MVP is in the backlog or under "For later", not silently dropped.
 
-Fix anything you find, then report the file paths, read the MVP section back to them, and name
-`boot-spec` on the first MVP story as the next step.
+Fix anything you find, then report the file paths and read the MVP section back to them.
+
+## Offer to start boot-spec
+
+The owner may not know what comes next, so explain it in two or three plain lines before you
+ask, for example:
+
+> Your PRD lists the user stories, but not yet how to tell whether each one comes out right. The
+> next skill, **boot-spec**, takes one user story at a time and works out its acceptance criteria
+> with you: real examples of what should pass and what should be stopped. Nothing gets built
+> until every MVP story has been through it.
+
+Then ask one question: should you start `boot-spec` now on the first MVP story? Name the story by
+its ID and title, and suggest the answer: "Yes, start on US-001 now."
+
+- **If yes**, start `boot-spec` straight away on that story, following that skill from Step 1.
+  If you can't start it yourself, tell them to type `/boot-spec`.
+- **If no**, tell them in one line how to pick it up later: open this folder and type
+  `/boot-spec`, and it will start with the first story that isn't specified yet.

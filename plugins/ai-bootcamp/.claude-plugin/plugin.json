@@ -1,6 +1,6 @@
 {
   "name": "ai-bootcamp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skills for the Agentic Practices AI Bootcamp: boot-prd interviews a business owner about one repetitive task and writes a PRD with the MVP marked, and boot-spec turns each user story into pass and no-pass acceptance criteria before anything gets built.",
   "author": {
     "name": "Stephan Swart"
