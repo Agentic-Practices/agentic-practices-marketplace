@@ -29,7 +29,7 @@ Group skills by domain, not by author or by date added. Current groupings:
 | `audit-claude-md` | audit-claude-md | Audit project context placement, currency, hierarchy, and enforcement |
 | `setup-statusline` | — (ships `/setupstatusline` command) | Adapt a reference statusline to the user's OS and wire it into their settings |
 | `robot-framework-testing` | rf-project-setup, rf-test-authoring, rf-suite-audit (ships `/rf-setup`) | Bootstrap, author, and audit Robot Framework suites on a three-layer architecture |
-| `ai-bootcamp` | boot-prd, boot-spec | AI Bootcamp skills for business owners; every skill is prefixed `boot-` |
+| `ai-bootcamp` | plan-prd, plan-spec | AI Bootcamp skills for business owners; every skill is prefixed `plan-` |
 | `practice-review` | practice-review | Review your own Claude Code habits from local session transcripts and project setup |
 
 When adding a new skill, place it in an existing plugin if the domain fits. Spin up a new plugin only when the domain is genuinely distinct.

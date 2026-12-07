@@ -1,13 +1,13 @@
 ---
-name: boot-prd
-description: "AI Bootcamp PRD interview. Coach a business owner through an interview about one repetitive task they already do (quotes from a price list, monthly staff time reports, annual financial statements built from bank statements), helping them past their first tidy answer until the task is pinned down, then write `prd.md`: the task, its rules, a real pass and no-pass example, epics, features and user stories, and the MVP. Use when a non-technical owner wants to describe a repeating task before anything gets built, asks to be interviewed about a task or workflow, or says /boot-prd. Each story is specified afterwards with boot-spec, which this skill offers to start; if a prd.md already exists with stories missing acceptance criteria, it asks whether the owner meant to run boot-spec."
+name: plan-prd
+description: "AI Bootcamp PRD interview. Coach a business owner through an interview about one repetitive task they already do (quotes from a price list, monthly staff time reports, annual financial statements built from bank statements), helping them past their first tidy answer until the task is pinned down, then write `prd.md`: the task, its rules, a real example that should go through and one that should be stopped, epics, features and user stories, and the MVP. Use when a non-technical owner wants to describe a repeating task before anything gets built, asks to be interviewed about a task or workflow, or says /plan-prd. Each story gets its acceptance criteria afterwards from plan-spec, which this skill offers to start; if a prd.md already exists with stories missing acceptance criteria, it asks whether the owner meant to run plan-spec."
 ---
 
 # Boot PRD
 
 Use this skill to interview a business owner about one task they already do over and over, and
 then write that task down as a PRD. The PRD names the user stories. Each story is specified later,
-one at a time, with the `boot-spec` skill, and nothing gets built until that is done.
+one at a time, with the `plan-spec` skill, and nothing gets built until that is done.
 
 You are not building anything. You are asking questions and writing documents. The owner knows
 their business, and you know how to write requirements. The interview is where the two meet.
@@ -83,43 +83,51 @@ making them feel cut off.
   and what you still need: "I've got how it works today and who it's for. Next I'd like the rules
   it has to follow." This keeps a person working alone oriented and motivated.
 - **Let them pause.** If they say they need to stop, write what you have so far to
-  `interview-notes.md` in the current folder and tell them to say "carry on with the boot-prd
+  `interview-notes.md` in the current folder and tell them to say "carry on with the plan-prd
   interview from interview-notes.md" next time.
 
-## Check first: is there already a PRD?
+## Check first: is there already a plan?
 
 Before you open the interview, look for `prd.md` in the current folder. If there isn't one, go
 straight to "Where to start".
 
 If there is one, the owner may be further along than they think, and may have meant to run
-`boot-spec` instead. Check whether any MVP story is still missing its acceptance criteria. A story
+`plan-spec` instead. Check whether any MVP story is still missing its acceptance criteria. A story
 is missing them when any of these is true:
 
 - its row in the spec status table is not "Specified";
 - its file under `user-stories/` doesn't exist;
-- its file has no acceptance criterion with both a pass and a no-pass scenario.
+- its file has no acceptance criterion with both an example that should go through and an
+  example that should be stopped.
 
-**If any MVP story is missing acceptance criteria**, don't start the interview. Name the stories
-that are missing them, then explain the two skills in a few plain lines, for example:
+**If any MVP story is missing acceptance criteria**, don't start the interview. Explain where they
+are and what the two skills do, in a few plain lines, for example:
 
-> - **boot-prd** (this one) interviews you about one task you repeat and writes `prd.md`: the
->   task, its rules, and the user stories, with the MVP marked. You already have one.
-> - **boot-spec** takes one user story from that PRD and works out its acceptance criteria with
->   you: real examples of what should pass and what should be stopped, so whoever builds it can
->   check it came out right. Nothing gets built until every MVP story has been through it.
+> You already have a plan for this task, in `prd.md`. It lists the user stories: the small
+> pieces of work that make up the task. Two of them don't have their examples yet: US-002,
+> sending the quote to the customer, and US-003, chasing a quote nobody answered.
+>
+> - **plan-prd** (this skill) interviews you about one task you repeat and writes your plan.
+>   You've done that part.
+> - **plan-spec** takes one user story from your plan and works out its acceptance criteria with
+>   you: real examples from your business of what should go through and what should be stopped,
+>   so whoever builds it can check it came out right. Nothing gets built until every story in
+>   your first version has been through it.
 
-Then ask one question: did they mean to run `boot-spec`? Suggest the answer with the real ID of
-the first story missing acceptance criteria, for example: "Yes, start `boot-spec` on US-002."
+Then ask one question, about their work rather than about the skills: "Do you want to pick up
+where you left off, and work out the examples for US-002, sending the quote to the customer?"
+Suggest the answer: "Yes, let's carry on with US-002."
 
-- **If yes**, start `boot-spec` straight away on that story, following that skill from Step 1.
-  If you can't start it yourself, tell them to type `/boot-spec`.
-- **If no**, ask what they want to do instead: change this PRD, or interview them about a
-  different task. To change this PRD, read it, ask only about the part they want to change, and
-  update it in place without losing anything already specified. For a different task, suggest a
-  new folder so this `prd.md` isn't overwritten, then go on to "Where to start".
+- **If yes**, start `plan-spec` straight away on that story, following that skill from Step 1.
+  If you can't start it yourself, tell them to type exactly this: "Use the plan-spec skill on
+  my plan."
+- **If no**, ask what they want to do instead: change this plan, or be interviewed about a
+  different task. To change the plan, read it, ask only about the part they want to change, and
+  update it in place without losing any story that already has its examples. For a different
+  task, suggest a new folder so this plan isn't overwritten, then go on to "Where to start".
 
 **If every MVP story already has acceptance criteria**, say so in one line and ask whether they
-want to change this PRD or start on a different task, then carry on as above.
+want to change this plan or start on a different task, then carry on as above.
 
 ## Where to start
 
@@ -193,12 +201,12 @@ is worth more than any rule they can recite, because the failure nobody saw comi
 rule covered.
 *Watch for: "it never really goes wrong". Everybody's does, so ask about a near miss instead.*
 
-**One real pass case and one real no-pass case.** This is the most valuable answer in the whole
+**One real example that should go through and one that should be stopped.** This is the most valuable answer in the whole
 interview, so spend the most care here. A specific example that should sail through their check,
 and a specific example that should be stopped, with real numbers, names or dates where they have
 them. "A quote with the wrong price" is a start; "a quote where Bekker Joinery got the 10% trade
 discount on an item already marked down on special" is the goal. Two or three follow-ups here are
-not a new topic. `boot-spec` later builds the acceptance criteria from this pair.
+not a new topic. `plan-spec` later builds the acceptance criteria from this pair.
 *Watch for: an example with no numbers in it.*
 
 **What stays their decision.** What they want to keep deciding themselves, however good this gets.
@@ -237,10 +245,10 @@ Don't work through all of that regardless. Read what they have told you and rout
 - **It is already half automated, usually by a spreadsheet**: what they do today, what governs it,
   the last failure, the first version.
 - **They have already tried AI on it and it didn't work**: the last failure, what governs it, the
-  pass and no-pass pair, the first version.
+  example that should go through and the one that should be stopped, the first version.
 
-Whichever route you take, you need the pass and no-pass pair and what governs the task before you
-write anything. `boot-spec` builds each story's acceptance criteria from them later. If you don't
+Whichever route you take, you need the two real examples, one that should go through and one that should be stopped, and what governs the task before you
+write anything. `plan-spec` builds each story's acceptance criteria from them later. If you don't
 have them yet, keep asking.
 
 ## When to stop
@@ -265,12 +273,12 @@ prd.md
 research.md      (written by the research subagent, if one ran)
 ```
 
-Write no user story files and no acceptance criteria. Each MVP story gets those from `boot-spec`,
+Write no user story files and no acceptance criteria. Each MVP story gets those from `plan-spec`,
 one story at a time, after the PRD is agreed.
 
 Tell the owner where the files are once they are written, and read the MVP section aloud in your
-reply so they have something to react to without opening a file. Then offer to start `boot-spec`,
-as "Offer to start boot-spec" below describes.
+reply so they have something to react to without opening a file. Then offer to start `plan-spec`,
+as "Offer to start plan-spec" below describes.
 
 ### `prd.md`
 
@@ -279,9 +287,9 @@ Use exactly this structure and these headings:
 ```markdown
 # {{BUSINESS}}: {{TASK_NAME}}
 
-> **Before anything gets built:** no user story in this PRD may be built until `boot-spec` has
+> **Before anything gets built:** no user story in this PRD may be built until `plan-spec` has
 > been run on it and its acceptance criteria are approved. Claude: if you are asked to build a
-> story whose spec status below is not "Specified", stop and offer to run `boot-spec` on it first.
+> story whose spec status below is not "Specified", stop and offer to run `plan-spec` on it first.
 
 ## The task in a sentence
 
@@ -297,7 +305,7 @@ Who does it, how often, how long it takes, what breaks.
 ## What stays your decision
 
 ## How you'll know it's right
-The owner's real pass example and real no-pass example.
+The owner's real example that should go through and real example that should be stopped.
 
 ## The full ambition
 
@@ -331,8 +339,8 @@ Notes on filling it in:
 - **Before anything gets built** goes in word for word, as the first thing under the title.
 - **The task in a sentence** is their own words for it, tidied but not reworded into something
   they would not say.
-- **How you'll know it's right** holds the pass and no-pass pair as they gave it, with the real
-  names, numbers and dates. Write it as two short paragraphs in their words. `boot-spec` turns it
+- **How you'll know it's right** holds the two examples as they gave them, with the real
+  names, numbers and dates. Write it as two short paragraphs in their words. `plan-spec` turns it
   into acceptance criteria later.
 - **Breakdown** is a nested list: each epic holds features, each feature holds user stories. Two
   or three epics is normal for one task. Write each story as an ID, a title and one line in the
@@ -340,7 +348,7 @@ Notes on filling it in:
 - **MVP** comes from the first version you agreed. Name what was deliberately left out as well as
   what is in, because the left-out list is the useful half.
 - **Spec status** has one row per MVP story, in the order they should be specified and built,
-  every one starting as "Not specified". `boot-spec` changes a row to "Specified" and links the
+  every one starting as "Not specified". `plan-spec` changes a row to "Specified" and links the
   story file when it is done.
 - **For later** holds the "for later" list from the interview: other tasks, side ideas and
   solutions they jumped to.
@@ -360,26 +368,44 @@ Re-read `prd.md` and check:
 - Every heading from the structure above is present, in order.
 - The breakdown really is epics -> features -> user stories, and the MVP stories are marked.
 - Every MVP story has a row in the spec status table, marked "Not specified".
-- "How you'll know it's right" has one real pass example and one real no-pass example.
+- "How you'll know it's right" has one real example that should go through and one that should be stopped.
 - Nothing in the documents states a fact about their business that they did not tell you.
 - Everything not in the MVP is in the backlog or under "For later", not silently dropped.
 
 Fix anything you find, then report the file paths and read the MVP section back to them.
 
-## Offer to start boot-spec
+## Offer to start plan-spec
 
 The owner may not know what comes next, so explain it in two or three plain lines before you
 ask, for example:
 
-> Your PRD lists the user stories, but not yet how to tell whether each one comes out right. The
-> next skill, **boot-spec**, takes one user story at a time and works out its acceptance criteria
-> with you: real examples of what should pass and what should be stopped. Nothing gets built
-> until every MVP story has been through it.
+> Your plan (`prd.md`) lists the user stories, the small pieces of work that make up the task,
+> but not yet how to tell whether each one comes out right. The next skill, **plan-spec**, takes
+> one user story at a time and works out its acceptance criteria with you: real examples from
+> your business of what should go through and what should be stopped. Nothing gets built until
+> every story in your first version has been through it.
 
-Then ask one question: should you start `boot-spec` now on the first MVP story? Name the story by
-its ID and title, and suggest the answer: "Yes, start on US-001 now."
+Then ask one question: should you start `plan-spec` now on the first MVP story? Name the story,
+and suggest the answer: "Yes, start on US-001, making a quote from the price list, now."
 
-- **If yes**, start `boot-spec` straight away on that story, following that skill from Step 1.
-  If you can't start it yourself, tell them to type `/boot-spec`.
-- **If no**, tell them in one line how to pick it up later: open this folder and type
-  `/boot-spec`, and it will start with the first story that isn't specified yet.
+- **If yes**, start `plan-spec` straight away on that story, following that skill from Step 1.
+  If you can't start it yourself, tell them to type exactly this: "Use the plan-spec skill on
+  my plan."
+- **If no**, tell them how to pick it up later, in two lines. Give the full location of this
+  folder, for example `/Users/thandi/Documents/quotes`, and say: "Next time, open Claude in
+  this folder and type: Use the plan-spec skill on my plan. It starts with the first story that
+  doesn't have its examples yet."
+
+## How to talk about the next step
+
+These hand-overs are where an owner new to software is most likely to get lost, so:
+
+- **Name a story by its ID and its title together**, for example "US-002, sending the quote to
+  the customer". An ID on its own means nothing to them.
+- **Call `prd.md` "your plan"** when you talk to the owner, with the file name in brackets the
+  first time.
+- **Use no other technical words.** The owner is learning "user story", "acceptance criteria"
+  and "MVP", so use those as they are. Don't say "spec", "specified", "PRD", "backlog", "skill
+  invocation" or "slash command". Say "doesn't have its examples yet" rather than "isn't
+  specified".
+- **Give them words to type**, in full, rather than a command to remember.

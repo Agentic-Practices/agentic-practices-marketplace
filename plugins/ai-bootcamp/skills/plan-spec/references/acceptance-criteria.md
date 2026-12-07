@@ -1,10 +1,11 @@
 # Acceptance criteria
 
-Read this before writing acceptance criteria in `boot-spec`.
+Read this before writing acceptance criteria in `plan-spec`.
 
 The standard is Dave Farley's, from *Continuous Delivery*: acceptance criteria are written
 from outside the system, in the language the business already uses, and they are executable
-specifications — a reviewer can look at one and say pass or no-pass without argument.
+specifications: a reviewer can look at one and say, without argument, whether a case should go
+through or be stopped.
 
 The examples below are small-business examples on purpose. The owner writing these documents
 runs a workshop, a bakery, a design studio or a bookkeeping practice. Their criteria should
@@ -34,13 +35,13 @@ read like their business, not like software.
 
 Each acceptance criterion has:
 
-- **Intent** — the rule being specified, in one line.
-- **Pass examples** — scenarios that should satisfy the rule.
-- **No-pass examples** — scenarios that should be rejected by the rule.
-- **Test data** — a table, required whenever the check varies by input, amount, date,
+- **Intent**: the rule being specified, in one line.
+- **Should go through**: scenarios that satisfy the rule.
+- **Should be stopped**: scenarios the rule must stop.
+- **Test data**: a table, required whenever the check varies by input, amount, date,
   status, threshold or category.
 
-Both pass and no-pass are needed. A rule with only pass examples has not been pinned down;
+Both kinds are needed. A rule with only examples that go through has not been pinned down;
 you cannot tell where it stops.
 
 ## Domain language, not mechanics
@@ -71,7 +72,7 @@ wrong, even though the business rule never changed. The first one survives.
 **Intent:** Every line on a quote is priced from the current price list, at the rate that
 matches the customer's type.
 
-### Pass examples
+### Should go through
 
 ```gherkin
 Scenario: Retail customer is quoted the retail rate
@@ -90,7 +91,7 @@ Then the quote shows VAT of R652.50
 And a total due of R5 002.50
 ```
 
-### No-pass examples
+### Should be stopped
 
 ```gherkin
 Scenario: Discount is not applied to an item already on special
@@ -109,24 +110,24 @@ And the quote is held for the owner to price by hand
 ```
 
 That last one is typical and worth copying. "It must never make up a price" is a rule the
-owner will say out loud when asked what must never happen, and it turns straight into a no-pass
-scenario.
+owner will say out loud when asked what must never happen, and it turns straight into a scenario
+that should be stopped.
 
 ### Test data
 
-| Case | Input | Context | Expected outcome | Pass or no-pass |
+| Case | Input | Context | Expected outcome | Goes through or stopped |
 |---|---|---|---|---|
-| 1 | 3 m oak worktop | Retail customer, list price R1 450/m | Line total R4 350 | Pass |
-| 2 | 12 m oak worktop | Trade customer, trade price R1 160/m | Line total R13 920 | Pass |
-| 3 | 5 m oak worktop | Trade customer, item on special at R1 200/m | Priced at R1 200/m, no further discount | No-pass for the discount rule |
-| 4 | 2 m walnut worktop | Not on the price list | Line left unpriced, quote held for the owner | No-pass |
+| 1 | 3 m oak worktop | Retail customer, list price R1 450/m | Line total R4 350 | Goes through |
+| 2 | 12 m oak worktop | Trade customer, trade price R1 160/m | Line total R13 920 | Goes through |
+| 3 | 5 m oak worktop | Trade customer, item on special at R1 200/m | Priced at R1 200/m, no further discount | Stopped by the discount rule |
+| 4 | 2 m walnut worktop | Not on the price list | Line left unpriced, quote held for the owner | Stopped |
 
 ## Worked example — monthly staff time report
 
 **Intent:** The monthly report shows each person's hours per job for the calendar month, and
 does not count hours twice.
 
-### Pass example
+### Should go through
 
 ```gherkin
 Scenario: A month's hours are grouped by person and job
@@ -137,7 +138,7 @@ And 2 hours against the Naidoo bathroom
 And a July total of 8 hours
 ```
 
-### No-pass examples
+### Should be stopped
 
 ```gherkin
 Scenario: A shift spanning month end is not counted in both months
@@ -156,19 +157,19 @@ And the report is not sent until the owner has assigned them
 
 ### Test data
 
-| Case | Input | Context | Expected outcome | Pass or no-pass |
+| Case | Input | Context | Expected outcome | Goes through or stopped |
 |---|---|---|---|---|
-| 1 | 8 h across two jobs | Both dated in July | July total 8 h, split 6/2 | Pass |
-| 2 | Shift 31 Jul 22:00 – 1 Aug 02:00 | Crosses month end | 2 h in July, 2 h in August | Pass |
-| 3 | Same shift | Crosses month end | 4 h in July and 4 h in August | No-pass |
-| 4 | 3 h, no job recorded | July | Shown as unassigned, report held | No-pass for sending |
+| 1 | 8 h across two jobs | Both dated in July | July total 8 h, split 6/2 | Goes through |
+| 2 | Shift 31 Jul 22:00 – 1 Aug 02:00 | Crosses month end | 2 h in July, 2 h in August | Goes through |
+| 3 | Same shift | Crosses month end | 4 h in July and 4 h in August | Stopped |
+| 4 | 3 h, no job recorded | July | Shown as unassigned, report held | Stopped from being sent |
 
 ## Worked example — annual financial statements from bank statements
 
 **Intent:** Every transaction on the bank statements for the financial year appears exactly
 once in the annual figures, under a category the owner recognises.
 
-### Pass example
+### Should go through
 
 ```gherkin
 Scenario: The year's income matches the bank statements
@@ -179,7 +180,7 @@ Then income for the year is R1 238 300
 And the R46 000 appears as a loan from the owner, not as income
 ```
 
-### No-pass examples
+### Should be stopped
 
 ```gherkin
 Scenario: A transaction that cannot be categorised is not hidden
@@ -198,12 +199,12 @@ Then that R80 000 does not appear as income
 
 ### Test data
 
-| Case | Input | Context | Expected outcome | Pass or no-pass |
+| Case | Input | Context | Expected outcome | Goes through or stopped |
 |---|---|---|---|---|
-| 1 | R12 500 deposit, matches invoice 1042 | Customer payment | Counted as income | Pass |
-| 2 | R46 000 deposit from owner's personal account | Owner's loan | Counted as a loan, not income | Pass |
-| 3 | R80 000 transfer between own accounts | Internal transfer | Not counted as income | No-pass if counted |
-| 4 | R7 400 payment, no description | Unmatched | Listed for the owner's decision | No-pass for auto-filing |
+| 1 | R12 500 deposit, matches invoice 1042 | Customer payment | Counted as income | Goes through |
+| 2 | R46 000 deposit from owner's personal account | Owner's loan | Counted as a loan, not income | Goes through |
+| 3 | R80 000 transfer between own accounts | Internal transfer | Not counted as income | Stopped if counted as income |
+| 4 | R7 400 payment, no description | Unmatched | Listed for the owner's decision | Stopped from being filed automatically |
 
 ## When to add a test data table
 
@@ -221,8 +222,8 @@ thing, without any of them needing to read code.
 
 ## Where the examples come from
 
-The pass and no-pass examples come from the owner's own real pair — the one example that
-should sail through their check, and the one that should be stopped. Use their example.
+Both kinds of example come from the owner's own real pair: the one example that should sail
+through their check, and the one that should be stopped. Use their example.
 If they gave a real invoice number, a real customer, a real amount, keep them.
 
 Invent an example only when they genuinely gave you none, and when you do, record it as an

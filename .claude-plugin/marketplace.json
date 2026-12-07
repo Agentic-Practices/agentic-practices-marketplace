@@ -39,7 +39,7 @@
     {
       "name": "ai-bootcamp",
       "source": "./plugins/ai-bootcamp",
-      "description": "AI Bootcamp skills for business owners: boot-prd writes a PRD for one repeating task with the MVP marked, and boot-spec specifies each user story with pass and no-pass acceptance criteria before anything is built."
+      "description": "AI Bootcamp skills for business owners: plan-prd writes a PRD for one repeating task with the MVP marked, and plan-spec gives each user story acceptance criteria, real examples that should go through and examples that should be stopped, before anything is built."
     },
     {
       "name": "practice-review",
